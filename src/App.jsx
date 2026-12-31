@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
+import { Routes, Route, Link } from "react-router";
 import TicketForm from "./components/TicketForm";
 import Dashboard from "./components/Dashboard";
+import TicketDetails from "./components/TicketDetails";
 
 export default function App() {
   const [tickets, setTickets] = useState(() => {
@@ -9,14 +11,47 @@ export default function App() {
   });
   const [search, setSearch] = useState("");
   const [priority, setPriority] = useState("All");
+  const [loading, setLoading] = useState(() => !localStorage.getItem("tickets"));
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    localStorage.setItem("tickets", JSON.stringify(tickets));
-  }, [tickets]);
+    if (!loading) localStorage.setItem("tickets", JSON.stringify(tickets));
+  }, [tickets, loading]);
+
+  useEffect(() => {
+    if (!loading) return;
+    let ignore = false;
+
+    async function load() {
+      try {
+        const res = await fetch("/tickets.json");
+        if (!res.ok) throw new Error("Request failed");
+        const data = await res.json();
+        if (ignore) return;
+        setTickets((current) => [...current, ...data]);
+      } catch {
+        if (!ignore) setError("Could not load sample tickets.");
+      }
+      if (!ignore) setLoading(false);
+    }
+
+    load();
+    return () => { ignore = true; };
+  }, [loading]);
 
   function changeStatus(id, status) {
     setTickets(tickets.map((t) => (t.id === id ? { ...t, status } : t)));
   }
+
+  function deleteTicket(id) {
+    if (!window.confirm("Delete this ticket?")) return;
+    setTickets(tickets.filter((t) => t.id !== id));
+  }
+  function addComment(id, text) {
+  setTickets(tickets.map((t) =>
+    t.id === id ? { ...t, comments: [...(t.comments || []), text] } : t
+  ));
+}
 
   const visible = tickets.filter(
     (t) =>
@@ -24,12 +59,11 @@ export default function App() {
       (priority === "All" || t.priority === priority)
   );
 
-  return (
-    <main style={{ padding: 16 }}>
-      <h1>Support desk</h1>
+  const home = (
+    <>
       <Dashboard tickets={tickets} />
       <TicketForm onAddTicket={(ticket) => setTickets([ticket, ...tickets])} />
-
+    
       <h2>Tickets ({visible.length} of {tickets.length})</h2>
 
       <input placeholder="Search by title" value={search}
@@ -45,16 +79,30 @@ export default function App() {
       <ul>
         {visible.map((t) => (
           <li key={t.id}>
-            {t.title} ({t.priority})
+            <Link to={`/tickets/${t.id}`}>{t.title}</Link> ({t.priority})
             <select value={t.status}
               onChange={(e) => changeStatus(t.id, e.target.value)}>
               <option>Open</option>
               <option>In Progress</option>
               <option>Resolved</option>
             </select>
+            <button onClick={() => deleteTicket(t.id)}>Delete</button>
           </li>
         ))}
       </ul>
+    </>
+  );
+
+  return (
+    <main style={{ padding: 16 }}>
+      <h1>Support desk</h1>
+      {loading && <p>Loading tickets...</p>}
+      {error && <p className="error">{error}</p>}
+
+      <Routes>
+        <Route path="/" element={home} />
+       <Route path="/tickets/:id" element={<TicketDetails tickets={tickets} onAddComment={addComment} />} />
+      </Routes>
     </main>
   );
 }

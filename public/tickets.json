@@ -1,0 +1,4 @@
+[
+  { "id": 1, "title": "Login not working", "description": "User cannot sign in", "priority": "High", "status": "Open" },
+  { "id": 2, "title": "Wrong invoice amount", "description": "Total does not match", "priority": "Medium", "status": "In Progress" }
+]
