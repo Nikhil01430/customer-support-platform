@@ -56,7 +56,7 @@ export default function App() {
   const visible = tickets.filter(
     (t) =>
       t.title.toLowerCase().includes(search.toLowerCase()) &&
-      (priority === "All" || t.priority === priority)
+      (priority === "All" ||<span className={`badge ${t.priority.toLowerCase()}`}>{t.priority}</span>)
   );
 
   const home = (

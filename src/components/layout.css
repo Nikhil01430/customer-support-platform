@@ -1,0 +1,62 @@
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 200px;
+  padding: 16px;
+  background: #eef0fb;
+  border-right: 1px solid #dde2ee;
+}
+
+.content {
+  flex: 1;
+}
+.sidebar a {
+  display: block;
+  padding: 8px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #1c2333;
+}
+
+.sidebar a.active {
+  background: #dcdcf8;
+  font-weight: 600;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  background: white;
+  border: 1px solid #dde2ee;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.card strong {
+  font-size: 2rem;
+}
+.badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.badge.high {
+  background: #fde2e2;
+  color: #b42318;
+
+}
+.badge.medium{
+    color: orange;
+
+
+}
+.badge.low{
+    color: green;
+}
