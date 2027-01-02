@@ -15,6 +15,11 @@ export default function App() {
   const [priority, setPriority] = useState("All");
   const [loading, setLoading] = useState(() => !localStorage.getItem("tickets"));
   const [error, setError] = useState("");
+const [activity, setActivity] = useState([]);
+
+function logActivity(message) {
+  setActivity((current) => [{ id: crypto.randomUUID(), message }, ...current].slice(0, 5));
+}
 
   useEffect(() => {
     if (!loading) localStorage.setItem("tickets", JSON.stringify(tickets));
@@ -46,9 +51,13 @@ export default function App() {
   }
 
   function deleteTicket(id) {
-    if (!window.confirm("Delete this ticket?")) return;
-    setTickets(tickets.filter((t) => t.id !== id));
-  }
+  if (!window.confirm("Delete this ticket?")) return;
+
+  const ticket = tickets.find((t) => t.id === id);  // new line 1
+  logActivity(`Deleted: ${ticket.title}`);            // new line 2
+
+  setTickets(tickets.filter((t) => t.id !== id));     // already there
+}
   function addComment(id, text) {
   setTickets(tickets.map((t) =>
     t.id === id ? { ...t, comments: [...(t.comments || []), text] } : t
@@ -72,7 +81,16 @@ const rank = { High: 1, Medium: 2, Low: 3 };
   const home = (
     <>
       <Dashboard tickets={tickets} />
-      <TicketForm onAddTicket={(ticket) => setTickets([ticket, ...tickets])} />
+      onAddTicket={(ticket) => {
+  setTickets([ticket, ...tickets]);
+  logActivity(`New ticket: ${ticket.title}`);
+}}
+<h3>Recent activity</h3>
+<ul>
+  {activity.map((a) => (
+    <li key={a.id}>{a.message}</li>
+  ))}
+</ul>
     
       <h2>Tickets ({visible.length} of {tickets.length})</h2>
 
