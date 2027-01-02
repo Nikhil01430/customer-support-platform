@@ -15,15 +15,16 @@ export default function App() {
   const [priority, setPriority] = useState("All");
   const [loading, setLoading] = useState(() => !localStorage.getItem("tickets"));
   const [error, setError] = useState("");
-const [activity, setActivity] = useState([]);
-
-function logActivity(message) {
-  setActivity((current) => [{ id: crypto.randomUUID(), message }, ...current].slice(0, 5));
-}
+const [activity, setActivity] = useState(() => {
+  // read "activity"; return the parsed array, or []
+  const saved = localStorage.getItem("activity");
+  return saved ? JSON.parse(saved) : [];
+});
 
   useEffect(() => {
     if (!loading) localStorage.setItem("tickets", JSON.stringify(tickets));
-  }, [tickets, loading]);
+    localStorage.setItem("activity", JSON.stringify(activity));
+  }, [tickets, activity, loading]);
 
   useEffect(() => {
     if (!loading) return;
