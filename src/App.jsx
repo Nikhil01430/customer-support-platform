@@ -52,12 +52,15 @@ export default function App() {
     t.id === id ? { ...t, comments: [...(t.comments || []), text] } : t
   ));
 }
+const rank = { High: 1, Medium: 2, Low: 3 };
 
   const visible = tickets.filter(
     (t) =>
       t.title.toLowerCase().includes(search.toLowerCase()) &&
-      (priority === "All" ||<span className={`badge ${t.priority.toLowerCase()}`}>{t.priority}</span>)
-  );
+      (priority === "All" || t.priority === priority)
+    )
+    .sort((a, b) => rank[a.priority] - rank[b.priority]);
+
 
   const home = (
     <>
