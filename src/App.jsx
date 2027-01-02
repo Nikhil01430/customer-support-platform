@@ -3,6 +3,8 @@ import { Routes, Route, Link } from "react-router";
 import TicketForm from "./components/TicketForm";
 import Dashboard from "./components/Dashboard";
 import TicketDetails from "./components/TicketDetails";
+import Customers from "./components/customers";
+
 
 export default function App() {
   const [tickets, setTickets] = useState(() => {
@@ -52,12 +54,17 @@ export default function App() {
     t.id === id ? { ...t, comments: [...(t.comments || []), text] } : t
   ));
 }
+function editTicket(id, title, description) {
+  setTickets(tickets.map((t) =>
+    t.id === id ? { ...t, title, description } : t
+  ));
+}
 const rank = { High: 1, Medium: 2, Low: 3 };
 
   const visible = tickets.filter(
     (t) =>
       t.title.toLowerCase().includes(search.toLowerCase()) &&
-      (priority === "All" || t.priority === priority)
+<span className={`badge ${t.priority.toLowerCase()}`}>{t.priority}</span>
     )
     .sort((a, b) => rank[a.priority] - rank[b.priority]);
 
@@ -105,6 +112,8 @@ const rank = { High: 1, Medium: 2, Low: 3 };
       <Routes>
         <Route path="/" element={home} />
        <Route path="/tickets/:id" element={<TicketDetails tickets={tickets} onAddComment={addComment} />} />
+      <Route path="/customers" element={<Customers />} />
+      <Route path="/tickets/:id" element={<TicketDetails tickets={tickets} onAddComment={addComment} onEdit={editTicket} />} />
       </Routes>
     </main>
   );

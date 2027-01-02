@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router";
 
-export default function TicketDetails({ tickets, onAddComment }) {
+export default function TicketDetails({ tickets, onAddComment, onEdit }) {
   const { id } = useParams();
   const [text, setText] = useState("");
   const ticket = tickets.find((t) => t.id === Number(id));
